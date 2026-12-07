@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 999px;
+
+  --shadow-xs: 0 1px 2px rgb(20 20 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(20 20 40 / 0.04), 0 2px 6px -2px rgb(20 20 40 / 0.05);
+  --shadow-md: 0 1px 2px rgb(20 20 40 / 0.04), 0 8px 24px -8px rgb(20 20 40 / 0.10);
+  --shadow-lg: 0 2px 4px rgb(20 20 40 / 0.04), 0 24px 48px -16px rgb(20 20 40 / 0.16);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --background: #f8f8fa;
+  --foreground: #202027;
+  --card: #ffffff;
+  --card-foreground: #202027;
+  --popover: #ffffff;
+  --popover-foreground: #202027;
+  --primary: #7766e8;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f1effd;
+  --secondary: #f2f2f6;
+  --secondary-foreground: #202027;
+  --muted: #f2f2f6;
+  --muted-foreground: #85858f;
+  --accent: #f4f4f8;
+  --accent-foreground: #202027;
+  --destructive: #d9474b;
+  --success: #2f9e6e;
+  --success-soft: #e9f6f0;
+  --warning: #c27a12;
+  --warning-soft: #fbf3e6;
+  --border: #eaeaf0;
+  --input: #e3e3ea;
+  --ring: #7766e8;
+  --radius: 10px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #202027;
+  --sidebar-primary: #7766e8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f4f8;
+  --sidebar-accent-foreground: #202027;
+  --sidebar-border: #eaeaf0;
+  --sidebar-ring: #7766e8;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #111114;
+  --foreground: #ededf0;
+  --card: #18181c;
+  --card-foreground: #ededf0;
+  --popover: #1c1c21;
+  --popover-foreground: #ededf0;
+  --primary: #8a7bf0;
+  --primary-foreground: #ffffff;
+  --primary-soft: #24213a;
+  --secondary: #222228;
+  --secondary-foreground: #ededf0;
+  --muted: #222228;
+  --muted-foreground: #8b8b95;
+  --accent: #222228;
+  --accent-foreground: #ededf0;
+  --destructive: #f0686b;
+  --success: #4cc48f;
+  --success-soft: #16291f;
+  --warning: #e0a03f;
+  --warning-soft: #2b2112;
+  --border: #26262d;
+  --input: #2e2e36;
+  --ring: #8a7bf0;
+  --sidebar: #141417;
+  --sidebar-foreground: #ededf0;
+  --sidebar-primary: #8a7bf0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #222228;
+  --sidebar-accent-foreground: #ededf0;
+  --sidebar-border: #26262d;
+  --sidebar-ring: #8a7bf0;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer utilities {
+  /* Press feedback for any pressable surface */
+  .pressable {
+    transition: transform 160ms var(--ease-out);
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+/* User preference: reduce motion (Settings > Appearance) */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,23 @@
+# Web framework
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+
+# Validation & configuration
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+
+# Database
+supabase==2.34.1
+
+# HTTP (OpenRouter client, API tests)
+httpx==0.28.1
+
+# Documents & retrieval
+pymupdf==2.2
+scikit-learn==1.9.1
+
+# Testing
+pytest==9.2.0
+pytest-asyncio==1.5.0
