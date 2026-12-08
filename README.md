@@ -21,7 +21,7 @@ React 19 + TypeScript + Vite, Tailwind CSS v4, shadcn/ui (Radix), Motion, React 
 ## Structure
 
 ```
-src/
+web/
   services/            ← the only layer that talks to the backend
     types.ts           FlashGenApi / AuthApi interfaces + ApiError
     index.ts           exports `api` and `authApi`
@@ -51,7 +51,7 @@ Every page except sign-in and sign-up requires an account.
 - **Expiry:** a session that can't be renewed sends you to sign-in, and you return to the page you were on afterwards.
 - **Where things live:** decks, cards and study progress are stored per account by the backend. Display preferences (theme, defaults, AI options) stay in this browser.
 
-Components never call `fetch` directly: they use `api` / `authApi` from `src/services`, which map the API's snake_case JSON to the app's types. For example, the API's `needs_practice` status is the app's `practice`.
+Components never call `fetch` directly: they use `api` / `authApi` from `web/services`, which map the API's snake_case JSON to the app's types. For example, the API's `needs_practice` status is the app's `practice`.
 
 ## Keyboard (study mode)
 
