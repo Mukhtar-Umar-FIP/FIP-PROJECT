@@ -333,7 +333,8 @@ text or file ─▶ extract & clean ─▶ TF-IDF retrieval ─▶ prompt ─▶
 ```
 
 1. **Extract and clean** ([document_processor.py](app/services/document_processor.py)).
-   - PDFs are read page by page with PyMuPDF, TXT files as UTF-8 (falling back to cp1252).
+   - PDFs are read page by page with PyMuPDF, and each page starts with a `[Page N]` marker line (blank pages are skipped). TXT files are read as UTF-8, falling back to cp1252.
+   - The markers become each card's `source_page` (see [Source pages](#source-pages)).
    - Whitespace is normalised, and words hyphenated across line breaks are re-joined.
 2. **Check there's enough material.** Fewer than 15 words is refused with `insufficient_material` before the model is called, so no credit is spent.
 3. **Retrieve** ([retrieval.py](app/services/retrieval.py)). Material up to 12,000 characters is used whole. Longer material is narrowed to its most useful passages (see [TF-IDF retrieval](#tf-idf-retrieval)).
@@ -362,7 +363,8 @@ The prompts live in one versioned module, [app/prompts/flashcard_prompts.py](app
 - **Grounding:** every card must come from the material, with no outside facts, numbers or examples. This is the main defence against hallucination.
 - **Quality:** each card tests one idea, and questions are self-contained (no "according to the text"). Answers are concise but complete, and cards don't repeat each other.
 - **Fewer rather than invented:** if the material supports fewer cards than requested, the model returns only those and explains in `notice`. If there's nothing to study, it returns an empty list. The API turns that into `insufficient_material` instead of padding the deck.
-- **Output contract:** only a JSON object of the exact shape `{"flashcards":[{"question","answer","difficulty","topic"}],"notice":null}`.
+- **Output contract:** only a JSON object of the exact shape `{"flashcards":[{"question","answer","difficulty","topic","source_page"}],"notice":null}`.
+- **Source pages:** if the material contains `[Page N]` lines, `source_page` must be the page holding the card's answer; otherwise it is null.
 
 **User prompt: this request.**
 - The card count, deck title and subject.
@@ -381,6 +383,20 @@ The prompts live in one versioned module, [app/prompts/flashcard_prompts.py](app
 **Excerpts.** When retrieval narrowed the material, the prompt says so and explains that `...` marks skipped text. The model then won't assume the excerpts are the whole document.
 
 **Never trust the output.** Prompts make good output likely; the parser in step 6 makes bad output harmless.
+
+---
+
+## Source pages
+
+Cards generated from a PDF say which page their answer comes from ("p. 3" in the app).
+
+1. **Extraction** puts a `[Page N]` line at the start of every PDF page ([pages.py](app/services/pages.py)). Word counts and TF-IDF ignore these lines.
+2. **Retrieval** keeps the markers. A selected passage that starts part-way through a page is prefixed with that page's marker, so every passage the model reads names its page.
+3. **Prompt.** The model is asked for each card's `source_page`.
+4. **Validation.** A page is kept only if its marker was in the text the model actually received; any other value becomes `null`. The card itself is kept either way.
+5. **Storage.** `flashcards.source_page` (nullable). It is saved with the deck, returned with every card and survives edits.
+
+Pasted text and TXT files have no pages, so their cards have `source_page: null` and no label.
 
 ---
 

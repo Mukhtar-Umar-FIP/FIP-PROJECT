@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { PageRef } from "@/components/shared/page-ref"
 import { SegmentedControl } from "@/components/shared/segmented-control"
 import { createId } from "@/lib/id"
 import { cn } from "@/lib/utils"
@@ -46,6 +47,7 @@ export function FlashcardEditor({ card, index, onChange, onDelete, canDelete, sh
           maxLength={40}
           className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1.5 text-[13px] font-medium outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/25"
         />
+        <PageRef page={card.sourcePage} />
         <SegmentedControl
           size="sm"
           aria-label={`Difficulty for card ${index + 1}`}

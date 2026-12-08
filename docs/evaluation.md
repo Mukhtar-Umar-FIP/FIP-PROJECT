@@ -55,8 +55,9 @@ Each generated card was checked by hand against four criteria:
 | S7 | Another user's deck | Hidden | 404 `not_found` | ✅ Pass |
 | X1 | PDF extraction | 3 pages, clean text | 3 pages, 527 words, clean text | ✅ Pass |
 | R1 | TF-IDF selection | Picks passages that match the query | Picked the matching passages for each query | ✅ Pass |
+| P1 | Source-page references (3-page PDF) | Each card cites the page its answer is on | 3/3 cards cited the correct page | ✅ Pass |
 
-**Score: 11 pass, 1 partial, 1 fail.**
+**Score: 12 pass, 1 partial, 1 fail.**
 - **Safeguards:** all 7 cases behave as designed.
 - **AI generation:** cards from real study material were accurate. The weak point is material that isn't study material at all (E3).
 
@@ -161,9 +162,25 @@ No response contains a stack trace, SQL, a provider error or a key.
 | "chloroplast pigments" | tfidf | 2 of 10 | "…in the thylakoid membranes and absorbs mostly red and blue light … Accessory pigments such as carotenoids…" | ✅ |
 | (no query) | tfidf | 2 of 10 | The most central passage of the combined document (photosynthesis) | ✅ |
 
+### P1: Source-page references
+
+Added on 8 December 2026, after the run above. Cards generated from a PDF carry the page their answer comes from.
+
+- **Input:** [computer-networks.pdf](evaluation/samples/computer-networks.pdf) uploaded to `POST /api/documents/generate`, 3 cards, medium, Q&A. One model call.
+- **Expected:** each card's `source_page` is the PDF page that holds its answer.
+- **Actual:**
+
+| Card | `source_page` | Where the answer really is | Check |
+|---|---|---|---|
+| What is the purpose of layering in computer networks? | 1 | Page 1, "Layered models" | ✅ |
+| How does the transport layer ensure reliable communication in TCP? | 2 | Page 2, "The network and transport layers" | ✅ |
+| What role does the Domain Name System (DNS) play in networking? | 3 | Page 3, "The application layer" | ✅ |
+
+**Verdict: pass.** A cited page is only kept if it was in the text the model received, so the model can't invent a page number. Pasted text and TXT files have no pages, and their cards show no reference. Automated tests cover the markers, retrieval, the prompt, validation and saving (`test_pages.py`).
+
 ## 6. Automated tests
 
-`python -m pytest` in `backend/` runs **164 tests, all passing**; screenshot [15-backend-tests-164-passed.png](../Screenshots/15-backend-tests-164-passed.png) shows the run. They use fakes for Supabase and OpenRouter, so they are fast and free.
+`python -m pytest` in `backend/` runs **177 tests, all passing**; screenshot [15-backend-tests-passed.png](../Screenshots/15-backend-tests-passed.png) shows the run. They use fakes for Supabase and OpenRouter, so they are fast and free.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -173,6 +190,7 @@ No response contains a stack trace, SQL, a provider error or a key.
 | `test_documents.py` | 28 | PDF/TXT extraction, encodings, size, page and type limits |
 | `test_generation.py` | 35 | Prompt building, injection fencing, JSON parsing, repair retry, validation, deduplication, OpenRouter errors |
 | `test_retrieval.py` | 11 | Chunking, TF-IDF scoring, MMR diversity, query focus, fallbacks |
+| `test_pages.py` | 13 | Page markers, page-aware retrieval, prompt, page validation, saving and editing |
 
 ## 7. Limitations
 

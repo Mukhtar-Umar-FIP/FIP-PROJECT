@@ -32,7 +32,7 @@ NOT_NULL_VIOLATION = "23502"
 INVALID_TEXT_REPRESENTATION = "22P02"
 NO_DATA_FOUND = "P0002"  # raised by our functions when a deck isn't the user's
 
-FLASHCARD_COLUMNS = "id, deck_id, question, answer, difficulty, topic, position, created_at, updated_at"
+FLASHCARD_COLUMNS = "id, deck_id, question, answer, difficulty, topic, source_page, position, created_at, updated_at"
 DECK_FIELDS = {"title", "subject", "description", "difficulty", "card_type"}
 DECK_NOT_FOUND = "Deck not found."
 

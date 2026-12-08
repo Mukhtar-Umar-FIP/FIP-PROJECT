@@ -29,7 +29,7 @@ Real output from FlashGen, captured on 8 December 2026.
 
 | # | Output |
 |---|---|
-| [15](15-backend-tests-164-passed.png) | `python -m pytest`: 164 passed |
+| [15](15-backend-tests-passed.png) | `python -m pytest`: 177 passed |
 | [16](16-evaluation-run.png) | `run_evaluation.py`: every case with its HTTP status |
 
 ## Live API and app

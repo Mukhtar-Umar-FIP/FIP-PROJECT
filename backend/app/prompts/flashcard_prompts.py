@@ -16,7 +16,7 @@ Design notes (see README → "Prompt design"):
 from app.schemas.common import CardType, Difficulty
 from app.schemas.generation import GenerationFocus
 
-PROMPT_VERSION = "2026-12-07.1"
+PROMPT_VERSION = "2026-12-08.1"
 
 SYSTEM_PROMPT = """\
 You are FlashGen, an expert teacher who writes study flashcards for university students.
@@ -32,9 +32,11 @@ Rules:
 5. If the material supports fewer cards than requested, return only the cards it supports and explain
    in "notice". If it contains nothing worth studying, return an empty "flashcards" list with a notice.
 6. Write in the same language as the material.
+7. The material may be divided into pages by lines such as "[Page 3]". If it is, set "source_page" to the
+   number of the page that contains the card's answer. If there are no page lines, set "source_page" to null.
 
 Respond with ONLY a JSON object, no markdown fences or commentary, in exactly this shape:
-{"flashcards": [{"question": "...", "answer": "...", "difficulty": "easy|medium|hard", "topic": "..."}], "notice": null}"""
+{"flashcards": [{"question": "...", "answer": "...", "difficulty": "easy|medium|hard", "topic": "...", "source_page": null}], "notice": null}"""
 
 DIFFICULTY_GUIDE: dict[Difficulty, str] = {
     Difficulty.easy: "easy: direct recall of a single fact, term or definition.",
@@ -65,7 +67,7 @@ Card type: {card_type}
 Difficulty: {difficulty}
 Focus: {focus}
 Topic: {topic_rule}
-{excerpt_note}
+{page_note}{excerpt_note}
 <material>
 {material}
 </material>
@@ -84,6 +86,7 @@ def build_messages(
     subject: str = "",
     title: str = "",
     is_excerpt: bool = False,
+    has_pages: bool = False,
 ) -> list[dict[str, str]]:
     """The chat messages for one generation request."""
     deck = " — ".join(part for part in (title, subject) if part) or "(untitled)"
@@ -98,6 +101,12 @@ def build_messages(
         if is_excerpt
         else ""
     )
+    page_note = (
+        'Source pages: the material is marked with "[Page N]" lines. Give every card the "source_page" '
+        "its answer comes from.\n"
+        if has_pages
+        else ""
+    )
     user = USER_PROMPT.format(
         count=count,
         deck=deck,
@@ -105,6 +114,7 @@ def build_messages(
         difficulty=f"Write every card at this level — {DIFFICULTY_GUIDE[difficulty]}",
         focus=FOCUS_GUIDE[focus],
         topic_rule=topic_rule,
+        page_note=page_note,
         excerpt_note=excerpt_note,
         # Stop the material from closing the fence early.
         material=material.replace("</material>", "</ material>"),
@@ -114,4 +124,4 @@ def build_messages(
 
 REPAIR_PROMPT = """\
 Your previous reply was not valid JSON in the required shape. Reply again with ONLY the JSON object:
-{"flashcards": [{"question": "...", "answer": "...", "difficulty": "easy|medium|hard", "topic": "..."}], "notice": null}"""
+{"flashcards": [{"question": "...", "answer": "...", "difficulty": "easy|medium|hard", "topic": "...", "source_page": null}], "notice": null}"""

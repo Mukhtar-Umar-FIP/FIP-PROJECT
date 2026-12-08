@@ -1,13 +1,14 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.common import Difficulty, DifficultyField, StudyStatus, text
 
 Question = text(1, 1000)
 Answer = text(1, 3000)
 Topic = text(0, 120)
+MAX_PAGE = 100_000
 
 
 class FlashcardBase(BaseModel):
@@ -15,6 +16,8 @@ class FlashcardBase(BaseModel):
     answer: Answer
     difficulty: DifficultyField = Difficulty.medium
     topic: Topic = ""
+    # The PDF page the card comes from; null for pasted text and TXT files.
+    source_page: int | None = Field(default=None, ge=1, le=MAX_PAGE)
 
 
 class FlashcardIn(FlashcardBase):
@@ -39,6 +42,7 @@ class FlashcardUpdate(BaseModel):
     answer: Answer | None = None
     difficulty: DifficultyField | None = None
     topic: Topic | None = None
+    source_page: int | None = Field(default=None, ge=1, le=MAX_PAGE)
     position: int | None = None
 
     @model_validator(mode="after")

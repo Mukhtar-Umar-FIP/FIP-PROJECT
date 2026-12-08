@@ -15,6 +15,7 @@ from app.schemas.common import Difficulty
 from app.schemas.generation import GeneratedFlashcard, GenerationOptions, GenerationResponse, RetrievalInfo
 from app.services.document_processor import clean_text
 from app.services.openrouter import ChatClient
+from app.services.pages import pages_in, strip_markers
 from app.services.retrieval import select_context
 
 logger = logging.getLogger("flashgen.generator")
@@ -31,7 +32,7 @@ class FlashcardGenerator:
 
     async def generate(self, material: str, options: GenerationOptions) -> GenerationResponse:
         material = clean_text(material)
-        if len(material.split()) < MIN_MATERIAL_WORDS:
+        if len(strip_markers(material).split()) < MIN_MATERIAL_WORDS:
             raise InsufficientMaterialError(
                 "There isn't enough material to make flashcards. Add at least a few sentences."
             )
@@ -46,6 +47,8 @@ class FlashcardGenerator:
             overlap_words=min(s.chunk_overlap_words, s.chunk_words - 1),
         )
 
+        # Pages the model actually saw: a card may only cite one of these.
+        pages = pages_in(retrieval.context)
         messages = build_messages(
             material=retrieval.context,
             count=options.count,
@@ -56,10 +59,11 @@ class FlashcardGenerator:
             subject=options.subject,
             title=options.title,
             is_excerpt=retrieval.is_excerpt,
+            has_pages=bool(pages),
         )
 
         completion = await self._client.complete(messages)
-        parsed = parse_flashcards(completion.content, options)
+        parsed = parse_flashcards(completion.content, options, pages)
         if parsed is None:
             # One repair attempt: show the model its reply and restate the contract.
             logger.warning("Unparseable model output (finish_reason=%s); retrying once", completion.finish_reason)
@@ -69,7 +73,7 @@ class FlashcardGenerator:
                 {"role": "user", "content": REPAIR_PROMPT},
             ]
             completion = await self._client.complete(retry_messages)
-            parsed = parse_flashcards(completion.content, options)
+            parsed = parse_flashcards(completion.content, options, pages)
         if parsed is None:
             raise AIServiceError("The AI returned a response we couldn't use. Please try again.")
 
@@ -101,7 +105,9 @@ class FlashcardGenerator:
         )
 
 
-def parse_flashcards(content: str, options: GenerationOptions) -> tuple[list[GeneratedFlashcard], str | None] | None:
+def parse_flashcards(
+    content: str, options: GenerationOptions, pages: set[int] | None = None
+) -> tuple[list[GeneratedFlashcard], str | None] | None:
     """Parse and validate the model's reply.
 
     Returns None when the reply isn't JSON in the expected shape (worth a
@@ -120,7 +126,7 @@ def parse_flashcards(content: str, options: GenerationOptions) -> tuple[list[Gen
 
     cards: list[GeneratedFlashcard] = []
     for item in items:
-        card = _to_card(item, options)
+        card = _to_card(item, options, pages or set())
         if card is not None:
             cards.append(card)
     if items and not cards:
@@ -141,7 +147,7 @@ def _load_json(content: str) -> Any:
     return value
 
 
-def _to_card(item: Any, options: GenerationOptions) -> GeneratedFlashcard | None:
+def _to_card(item: Any, options: GenerationOptions, pages: set[int]) -> GeneratedFlashcard | None:
     if not isinstance(item, dict):
         return None
     item = {str(k).lower(): v for k, v in item.items()}
@@ -153,9 +159,19 @@ def _to_card(item: Any, options: GenerationOptions) -> GeneratedFlashcard | None
             answer=item.get("answer") or item.get("back"),
             difficulty=difficulty if difficulty in Difficulty.__members__ else options.difficulty,
             topic=(topic.strip()[:MAX_TOPIC_CHARS] if isinstance(topic, str) else ""),
+            source_page=_source_page(item.get("source_page", item.get("page")), pages),
         )
     except ValidationError:
         return None
+
+
+def _source_page(value: Any, pages: set[int]) -> int | None:
+    """The cited page, if it is one the model was shown. Anything else is dropped (the card is kept)."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
+    return value if isinstance(value, int) and value in pages else None
 
 
 def _normalise(question: str) -> str:

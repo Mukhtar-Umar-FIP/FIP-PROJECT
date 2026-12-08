@@ -56,6 +56,7 @@ FlashGen turns a student's own material into a study deck in seconds, and keeps 
 ## Features
 
 - Notes, PDF and TXT input, with clear errors for scans, password-protected PDFs, oversized or unsupported files.
+- **Source-page references:** every card made from a PDF shows the page its answer comes from ("p. 3"), so you can check it against your notes.
 - Card count (5–20 in the app, up to 30 through the API), difficulty (easy, medium, hard), type (Q&A, definitions, mixed) and focus.
 - Review and edit before saving; edit or regenerate decks later.
 - Study mode with a 3D card flip, keyboard shortcuts and a session summary, plus practice of missed cards.
@@ -88,7 +89,7 @@ flowchart LR
 | AI | OpenRouter (`openai/gpt-4o-mini`), JSON mode, versioned prompts |
 | Documents and retrieval | PyMuPDF for PDF text, scikit-learn TF-IDF with Maximal Marginal Relevance |
 | Data and auth | Supabase Postgres (SQL functions, RLS), Supabase Auth |
-| Testing | Pytest (164 tests), HTTPX test client, Playwright end-to-end checks |
+| Testing | Pytest (177 tests), HTTPX test client, Playwright end-to-end checks |
 | Hosting | Vercel (frontend), Render (backend), Supabase (database) |
 
 No LangChain and no vector database: one document at a time doesn't need them. See [Why not embeddings?](backend/README.md#tf-idf-retrieval).
@@ -109,7 +110,7 @@ Step-by-step diagrams, data cleaning and assumptions are in **[docs/workflow.md]
 
 ## Evaluation summary
 
-The [evaluation](docs/evaluation.md) ran 13 cases through the real app. Supabase was replaced by in-memory stand-ins, so nothing was written to the live project, and only 4 AI calls were needed.
+The [evaluation](docs/evaluation.md) ran 14 cases through the real app. Supabase was replaced by in-memory stand-ins, so nothing was written to the live project, and only 5 AI calls were needed.
 
 | Area | Result |
 |---|---|
@@ -118,7 +119,8 @@ The [evaluation](docs/evaluation.md) ran 13 cases through the real app. Supabase
 | Input that isn't study material (E3) | ❌ produced cards about a chat message instead of declining |
 | Safeguards: tiny input, too many cards, wrong file type, fake PDF, oversized file, no sign-in, another user's deck (S1–S7) | ✅ 7/7 rejected correctly, before any AI call |
 | PDF extraction and TF-IDF selection (X1, R1) | ✅ |
-| Automated tests | ✅ 164 passed |
+| Source-page references from a 3-page PDF (P1) | ✅ 3/3 cards cited the correct page |
+| Automated tests | ✅ 177 passed |
 
 Sample inputs are in [docs/evaluation/samples/](docs/evaluation/samples/), raw outputs in [results.json](docs/evaluation/results/results.json), and the script is [run_evaluation.py](docs/evaluation/run_evaluation.py).
 
@@ -151,7 +153,7 @@ Run [backend/supabase/schema.sql](backend/supabase/schema.sql) once in the Supab
 
 ```bash
 uvicorn app.main:app --reload --port 8000    # API docs at http://localhost:8000/docs
-python -m pytest                             # 164 tests, no keys needed
+python -m pytest                             # 177 tests, no keys needed
 ```
 
 Full details, including Supabase auth settings, configuration and every endpoint, are in **[backend/README.md](backend/README.md)**.
@@ -191,7 +193,7 @@ The app's only setting is `VITE_API_URL`; it holds no Supabase or OpenRouter key
 │   ├── app/prompts/        versioned prompts
 │   ├── app/repositories/   Supabase data access, scoped per user
 │   ├── supabase/schema.sql tables, functions, row-level security
-│   └── tests/              164 pytest tests
+│   └── tests/              177 pytest tests
 ├── docs/
 │   ├── workflow.md         pipeline, data source, cleaning, assumptions
 │   ├── evaluation.md       sample prompts, expected vs actual, limitations, safeguards

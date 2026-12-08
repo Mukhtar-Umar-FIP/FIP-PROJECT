@@ -81,7 +81,7 @@ async def test_create_deck_uses_single_transactional_rpc():
     fn, params = client.rpc.call_args.args
     assert fn == "create_deck_with_flashcards"
     assert params["p_user_id"] == str(USER)
-    assert params["p_flashcards"] == [{"question": "Q?", "answer": "A.", "difficulty": "easy", "topic": ""}]
+    assert params["p_flashcards"] == [{"question": "Q?", "answer": "A.", "difficulty": "easy", "topic": "", "source_page": None}]
     assert "flashcards" not in params["p_deck"]
     assert deck.total_cards == 1 and deck.flashcards[0].question == "Q?"
     assert deck.flashcards[0].status == "known"

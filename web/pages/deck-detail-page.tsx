@@ -17,6 +17,7 @@ import { FlashcardEditorList, isCardIncomplete } from "@/components/create/flash
 import { DeckProgress } from "@/components/decks/deck-progress"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DifficultyBadge } from "@/components/shared/difficulty-badge"
+import { PageRef } from "@/components/shared/page-ref"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useDecks, useDeck } from "@/hooks/use-decks"
 import { CARD_TYPE_LABEL, deckProgress, formatDate, formatRelative, pluralize } from "@/lib/format"
@@ -55,6 +56,7 @@ function CardRow({ card, index, status }: { card: Flashcard; index: number; stat
           <span className="tabular font-medium">{String(index + 1).padStart(2, "0")}</span>
           <StatusDot status={status} />
           <span className="truncate">{card.topic}</span>
+          <PageRef page={card.sourcePage} />
         </div>
         <p className="text-sm leading-relaxed font-medium text-pretty">{card.question}</p>
         <div className="mt-2 hidden items-center gap-2.5 text-xs text-muted-foreground md:flex">
@@ -62,6 +64,7 @@ function CardRow({ card, index, status }: { card: Flashcard; index: number; stat
           <span className="truncate">{card.topic}</span>
           <span aria-hidden>·</span>
           <DifficultyBadge difficulty={card.difficulty} />
+          {card.sourcePage ? <PageRef page={card.sourcePage} /> : null}
         </div>
       </div>
       <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{card.answer}</p>

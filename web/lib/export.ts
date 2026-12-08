@@ -12,7 +12,7 @@ function cell(value: string) {
 
 /** All decks as a CSV spreadsheet: one row per flashcard. Opens in Excel, Google Sheets and Numbers. */
 export function decksToSpreadsheet(decks: Deck[]) {
-  const rows = [["Deck", "Subject", "Question", "Answer", "Topic", "Difficulty", "Your progress"]]
+  const rows = [["Deck", "Subject", "Question", "Answer", "Topic", "Source page", "Difficulty", "Your progress"]]
   for (const deck of decks) {
     for (const card of deck.cards) {
       const status = deck.progress.cardStatus[card.id]
@@ -22,6 +22,7 @@ export function decksToSpreadsheet(decks: Deck[]) {
         card.question,
         card.answer,
         card.topic,
+        card.sourcePage ? String(card.sourcePage) : "",
         DIFFICULTY_LABEL[card.difficulty],
         status ? STATUS_LABEL[status] : "Not studied yet",
       ])

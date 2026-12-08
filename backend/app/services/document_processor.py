@@ -23,6 +23,7 @@ from app.core.errors import (
     UnreadableDocumentError,
     UnsupportedFileError,
 )
+from app.services.pages import page_marker, strip_markers
 
 logger = logging.getLogger("flashgen.documents")
 
@@ -41,11 +42,11 @@ class ExtractedText:
 
     @property
     def characters(self) -> int:
-        return len(self.text)
+        return len(strip_markers(self.text).strip())
 
     @property
     def words(self) -> int:
-        return len(self.text.split())
+        return len(strip_markers(self.text).split())
 
 
 async def extract_upload(upload: UploadFile, settings: Settings) -> ExtractedText:
@@ -89,7 +90,7 @@ def extract_bytes(data: bytes, filename: str, file_type: Literal["pdf", "txt"], 
         raw, pages = _txt_text(data), None
 
     text = clean_text(raw)
-    if len(text.split()) < MIN_WORDS:
+    if len(strip_markers(text).split()) < MIN_WORDS:
         if file_type == "pdf":
             raise EmptyDocumentError(
                 "No selectable text was found in this PDF. Scanned or image-only PDFs aren't supported yet."
@@ -121,7 +122,10 @@ def _pdf_text(data: bytes, max_pages: int) -> tuple[str, int]:
         except Exception as exc:
             logger.info("Could not extract PDF text: %s", type(exc).__name__)
             raise UnreadableDocumentError("This PDF couldn't be read. It may be damaged.") from exc
-        return "\n\n".join(pages), doc.page_count
+        # Each page starts with a [Page N] line so cards can cite their page.
+        # Pages without text (blank or image-only) are skipped.
+        marked = [f"{page_marker(n)}\n{text.strip()}" for n, text in enumerate(pages, 1) if text.strip()]
+        return "\n\n".join(marked), doc.page_count
 
 
 def _txt_text(data: bytes) -> str:

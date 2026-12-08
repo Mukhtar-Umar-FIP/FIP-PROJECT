@@ -28,6 +28,8 @@ from typing import Literal
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from app.services.pages import PAGE_MARKER, page_at, page_marker, strip_markers
+
 GAP = "\n\n...\n\n"
 QUERY_WEIGHT = 0.7  # relevance = 0.7 * query similarity + 0.3 * centrality
 MMR_LAMBDA = 0.7  # 1.0 = pure relevance, 0.0 = pure diversity
@@ -105,7 +107,8 @@ def select_context(
 def _score(chunks: list[Chunk], query: str) -> tuple[np.ndarray, np.ndarray]:
     """Per-chunk relevance and the chunk-to-chunk cosine similarity matrix."""
     vectorizer = TfidfVectorizer(stop_words="english", sublinear_tf=True, ngram_range=(1, 2))
-    matrix = vectorizer.fit_transform(c.text for c in chunks)  # rows are L2-normalised
+    # Page markers are bookkeeping, not content: leave them out of the vocabulary.
+    matrix = vectorizer.fit_transform(strip_markers(c.text) for c in chunks)  # rows are L2-normalised
 
     centroid = np.asarray(matrix.mean(axis=0)).ravel()
     norm = np.linalg.norm(centroid)
@@ -149,11 +152,32 @@ def _spread_select(chunks: list[Chunk], max_chars: int) -> list[Chunk]:
 
 
 def _assemble(tokens: list[str], chunks: list[Chunk]) -> str:
-    """Merge overlapping/adjacent chunks into spans and join them with a gap marker."""
+    """Merge overlapping/adjacent chunks into spans and join them with a gap marker.
+
+    In page-marked text (PDFs), a span that starts part-way through a page is
+    prefixed with that page's marker, so every passage says which page it is on.
+    """
     spans: list[list[int]] = []
     for chunk in chunks:  # already in document order
         if spans and chunk.start <= spans[-1][1]:
             spans[-1][1] = max(spans[-1][1], chunk.end)
         else:
             spans.append([chunk.start, chunk.end])
-    return GAP.join("".join(tokens[s:e]).strip() for s, e in spans)
+
+    full = "".join(tokens)
+    marked = bool(PAGE_MARKER.search(full))
+    offsets = [0]
+    for token in tokens:
+        offsets.append(offsets[-1] + len(token))
+
+    parts = []
+    for s, e in spans:
+        part = "".join(tokens[s:e]).strip()
+        if marked and s > 0 and tokens[s - 1] == "[Page ":
+            part = re.sub(r"^\d{1,6}\]\s*", "", part)  # the span began half-way through a marker
+        if marked and not PAGE_MARKER.match(part):
+            page = page_at(full, offsets[s])
+            if page is not None:
+                part = f"{page_marker(page)}\n{part}"
+        parts.append(part)
+    return GAP.join(parts)

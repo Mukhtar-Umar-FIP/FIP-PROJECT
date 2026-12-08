@@ -47,6 +47,8 @@ create table if not exists public.flashcards (
     answer      text not null check (char_length(btrim(answer)) between 1 and 3000),
     difficulty  text not null default 'medium' check (difficulty in ('easy', 'medium', 'hard')),
     topic       text not null default '' check (char_length(topic) <= 120),
+    -- PDF page the card's answer comes from; null for pasted text and TXT files.
+    source_page integer check (source_page between 1 and 100000),
     -- Display order inside the deck. Filled automatically when omitted.
     position    integer,
     created_at  timestamptz not null default now(),
@@ -63,6 +65,7 @@ create table if not exists public.study_progress (
 -- Columns added after the first release (no-ops on a fresh database).
 alter table public.decks add column if not exists user_id uuid references auth.users (id) on delete cascade;
 alter table public.decks add column if not exists session_count integer not null default 0 check (session_count >= 0);
+alter table public.flashcards add column if not exists source_page integer check (source_page between 1 and 100000);
 
 -- -----------------------------------------------------------------------------
 -- Indexes
@@ -208,12 +211,13 @@ begin
     )
     returning id into v_deck_id;
 
-    insert into public.flashcards (deck_id, question, answer, difficulty, topic, position)
+    insert into public.flashcards (deck_id, question, answer, difficulty, topic, source_page, position)
     select v_deck_id,
            btrim(card ->> 'question'),
            btrim(card ->> 'answer'),
            coalesce(card ->> 'difficulty', 'medium'),
            coalesce(btrim(card ->> 'topic'), ''),
+           (card ->> 'source_page')::integer,
            (ordinality - 1)::integer
       from jsonb_array_elements(coalesce(p_flashcards, '[]'::jsonb)) with ordinality as t(card, ordinality);
 
@@ -246,17 +250,19 @@ begin
            answer     = btrim(c.card ->> 'answer'),
            difficulty = coalesce(c.card ->> 'difficulty', 'medium'),
            topic      = coalesce(btrim(c.card ->> 'topic'), ''),
+           source_page = (c.card ->> 'source_page')::integer,
            position   = (c.ordinality - 1)::integer
       from jsonb_array_elements(p_flashcards) with ordinality as c(card, ordinality)
      where f.deck_id = p_deck_id
        and f.id = nullif(c.card ->> 'id', '')::uuid;
 
-    insert into public.flashcards (deck_id, question, answer, difficulty, topic, position)
+    insert into public.flashcards (deck_id, question, answer, difficulty, topic, source_page, position)
     select p_deck_id,
            btrim(c.card ->> 'question'),
            btrim(c.card ->> 'answer'),
            coalesce(c.card ->> 'difficulty', 'medium'),
            coalesce(btrim(c.card ->> 'topic'), ''),
+           (c.card ->> 'source_page')::integer,
            (c.ordinality - 1)::integer
       from jsonb_array_elements(p_flashcards) with ordinality as c(card, ordinality)
      where not exists (

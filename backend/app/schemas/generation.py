@@ -50,6 +50,8 @@ class GeneratedFlashcard(BaseModel):
     answer: Answer
     difficulty: DifficultyField = Difficulty.medium
     topic: Topic = ""
+    # The PDF page the answer comes from, when the material has page markers.
+    source_page: int | None = None
 
 
 class RetrievalInfo(BaseModel):

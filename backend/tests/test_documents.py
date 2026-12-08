@@ -32,7 +32,9 @@ def test_extract_pdf(client):
     body = response.json()
     assert body["file_type"] == "pdf" and body["pages"] == 2
     assert "cells" in body["text"] and "mitochondria" in body["text"]
-    assert body["words"] == len(body["text"].split()) and not body["truncated"]
+    # Each page is marked so cards can cite it; markers don't count as words.
+    assert body["text"].startswith("[Page 1]\nPage one") and "\n[Page 2]\nPage two" in body["text"]
+    assert body["words"] == 8 and not body["truncated"]
 
 
 def test_extract_txt_utf8_with_bom(client):

@@ -9,6 +9,8 @@ export interface Flashcard {
   answer: string
   difficulty: Difficulty
   topic: string
+  /** PDF page the answer comes from; absent for pasted text and TXT files. */
+  sourcePage?: number | null
 }
 
 /** A flashcard before it has been persisted as part of a deck. */

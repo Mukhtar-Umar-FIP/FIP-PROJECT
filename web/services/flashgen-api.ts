@@ -14,6 +14,7 @@ interface ApiFlashcard {
   answer: string
   difficulty: Difficulty
   topic: string
+  source_page: number | null
   position: number | null
   status: ApiStatus | null
 }
@@ -67,7 +68,14 @@ function toDeck(d: ApiDeck): Deck {
     cardType: d.card_type,
     createdAt: d.created_at,
     updatedAt: d.updated_at,
-    cards: d.flashcards.map(({ id, question, answer, difficulty, topic }) => ({ id, question, answer, difficulty, topic })),
+    cards: d.flashcards.map(({ id, question, answer, difficulty, topic, source_page }) => ({
+      id,
+      question,
+      answer,
+      difficulty,
+      topic,
+      sourcePage: source_page,
+    })),
     progress: {
       cardStatus,
       reviews: d.review_count,
@@ -77,7 +85,13 @@ function toDeck(d: ApiDeck): Deck {
   }
 }
 
-const cardBody = ({ question, answer, difficulty, topic }: Flashcard) => ({ question, answer, difficulty, topic })
+const cardBody = ({ question, answer, difficulty, topic, sourcePage }: Flashcard) => ({
+  question,
+  answer,
+  difficulty,
+  topic,
+  source_page: sourcePage ?? null,
+})
 
 /* ------------------------------------------------------- local preferences */
 
@@ -191,7 +205,7 @@ export const flashgenApi: FlashGenApi = {
       })
       return {
         // Drafts get local ids until the deck is saved.
-        cards: result.flashcards.map((c) => ({ ...c, id: createId("card") })),
+        cards: result.flashcards.map(({ source_page, ...c }) => ({ ...c, sourcePage: source_page, id: createId("card") })),
         notice: result.notice ?? undefined,
       }
     },

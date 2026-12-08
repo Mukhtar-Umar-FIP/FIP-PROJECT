@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react"
 import { DifficultyBadge } from "@/components/shared/difficulty-badge"
+import { PageRef } from "@/components/shared/page-ref"
 import { cn } from "@/lib/utils"
 import type { CardStatus, Flashcard as FlashcardData } from "@/types"
 
@@ -66,7 +67,10 @@ function Face({
       </div>
 
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span className="truncate">{card.topic}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{card.topic}</span>
+          <PageRef page={card.sourcePage} />
+        </span>
         <span className="hidden shrink-0 sm:inline">{isFront ? "Click or press Space to reveal" : "Click to see question"}</span>
         <span className="shrink-0 sm:hidden">Tap to flip</span>
       </div>

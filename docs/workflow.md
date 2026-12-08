@@ -54,7 +54,7 @@ Implemented in [document_processor.py](../backend/app/services/document_processo
 |---|---|---|
 | File type check | Only `.pdf` and `.txt` are accepted. A PDF must start with the `%PDF-` signature, whatever its extension says. | Refuses Word files, images and disguised binaries early. |
 | Size limits | 10 MB per file, checked while the upload streams in; 500 pages per PDF; 200,000 characters of text. | Protects the server and the AI budget. |
-| PDF extraction | PyMuPDF reads the text layer page by page. Password-protected or corrupt PDFs get a clear error. | Fast, and no OCR needed for text PDFs. |
+| PDF extraction | PyMuPDF reads the text layer page by page and starts each page with a `[Page N]` line; blank pages are skipped. Password-protected or corrupt PDFs get a clear error. | Fast, no OCR needed for text PDFs, and the page markers let each card cite its page. |
 | Text decoding | UTF-8 (with or without a BOM), then UTF-16 when a BOM is present, then Windows-1252 as a fallback. Files containing NUL bytes are rejected as binary. | Notes saved by Windows editors still open. |
 | Whitespace | Runs of spaces and tabs collapse to one space. Three or more blank lines collapse to one paragraph break. Lines are trimmed. | PDFs often contain layout spacing that wastes tokens. |
 | Hyphenation | A word split across a line break (`photo-\nsynthesis`) is re-joined. | PDF line wrapping would otherwise break key terms. |
@@ -112,7 +112,7 @@ flowchart TD
 
    The user prompt carries this request's options and the material inside `<material>` tags.
 6. **Model call.** OpenRouter, `gpt-4o-mini`, JSON mode, temperature 0.3, up to 6,000 output tokens. Timeouts and server errors are retried once. Rate limits and credit problems become clear messages, and the key is never shown.
-7. **Validate.** Code fences and stray text are stripped, then each card is checked against the same schema used to save cards. Invalid cards are dropped one by one, near-duplicate questions are removed and the list is capped at the requested count. If the whole reply is unusable, the model gets one repair request.
+7. **Validate.** Code fences and stray text are stripped, then each card is checked against the same schema used to save cards. A card's `source_page` is kept only if that page was in the text the model received; otherwise it is cleared. Invalid cards are dropped one by one, near-duplicate questions are removed and the list is capped at the requested count. If the whole reply is unusable, the model gets one repair request.
 8. **Return drafts.** The cards come back with the model name, retrieval details and any notice from the model. Nothing is stored yet.
 
 ## 4. After generation: review, save and study
@@ -164,4 +164,4 @@ Deleting a deck deletes its cards and progress, and deleting a user deletes thei
   .venv/bin/python ../docs/evaluation/run_evaluation.py       # macOS / Linux
   ```
 
-- **Run the automated tests.** `cd backend && python -m pytest` runs 164 tests, using fakes for Supabase and OpenRouter.
+- **Run the automated tests.** `cd backend && python -m pytest` runs 177 tests, using fakes for Supabase and OpenRouter.
