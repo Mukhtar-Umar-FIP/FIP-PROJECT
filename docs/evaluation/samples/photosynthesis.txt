@@ -1,0 +1,15 @@
+Biology 101 - Lecture 6: Photosynthesis
+
+Photosynthesis is the process by which plants, algae and some bacteria convert light energy into chemical energy. The overall reaction combines six molecules of carbon dioxide and six molecules of water, using light energy, to produce one molecule of glucose and six molecules of oxygen.
+
+Photosynthesis takes place in the chloroplasts. A chloroplast is surrounded by a double membrane and contains stacks of flattened sacs called thylakoids. A stack of thylakoids is called a granum. The fluid that surrounds the thylakoids is the stroma.
+
+Chlorophyll is the main pigment of photosynthesis. It is found in the thylakoid membranes and absorbs mostly red and blue light. It reflects green light, which is why leaves look green. Accessory pigments such as carotenoids absorb other wavelengths and pass the energy on to chlorophyll.
+
+Photosynthesis happens in two stages. The light-dependent reactions take place in the thylakoid membranes. Light energy splits water molecules in a process called photolysis, releasing oxygen as a by-product. The energy is used to make ATP and NADPH.
+
+The light-independent reactions, also known as the Calvin cycle, take place in the stroma. The enzyme RuBisCO fixes carbon dioxide by attaching it to a five-carbon sugar called RuBP. Using the ATP and NADPH from the first stage, the cycle produces a three-carbon sugar, G3P, which the plant uses to build glucose and other carbohydrates.
+
+Gas exchange happens through stomata, small pores mostly on the underside of the leaf. Each stoma is opened and closed by two guard cells. Closing the stomata reduces water loss but also limits the carbon dioxide available for photosynthesis.
+
+The rate of photosynthesis is limited by light intensity, carbon dioxide concentration and temperature. Whichever factor is in shortest supply is called the limiting factor. Above about 40 degrees Celsius, the enzymes involved begin to denature and the rate falls sharply.
