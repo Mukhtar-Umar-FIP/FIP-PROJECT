@@ -1,0 +1,2 @@
+# The FastAPI backend is hosted separately; Vercel only builds the React app.
+backend/
