@@ -1,0 +1,49 @@
+# Render Blueprint for the FlashGen API (the FastAPI app in backend/).
+# https://render.com/docs/blueprint-spec
+#
+# Deploy: Render dashboard → New → Blueprint → pick this repository.
+# Render asks for every variable marked `sync: false`; the keys are stored
+# in Render only, never in git.
+#
+# The React frontend is hosted on Vercel (see vercel.json), not here.
+
+services:
+  - type: web
+    name: flashgen-api
+    runtime: python
+    rootDir: backend
+    # Free instances sleep after ~15 minutes idle; the first request then takes
+    # 30-60 s. Switch to "starter" to keep the API awake.
+    plan: free
+    # Pick the region closest to your Supabase project (Supabase → Project
+    # Settings → General): oregon, ohio, virginia, frankfurt or singapore.
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: ENVIRONMENT
+        value: production
+
+      # Supabase → Project Settings → API Keys. Use the secret / service_role
+      # key, never the publishable one.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+
+      # https://openrouter.ai/keys
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4o-mini
+
+      # The Vercel address of the frontend, e.g. https://fip-project.vercel.app
+      # (no trailing slash). Allows it through CORS and is where email
+      # confirmation links return to. Add more origins, comma-separated, in
+      # EXTRA_CORS_ORIGINS (e.g. Vercel preview URLs).
+      - key: FRONTEND_URL
+        sync: false
