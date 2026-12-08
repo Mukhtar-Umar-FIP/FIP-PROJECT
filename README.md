@@ -6,7 +6,7 @@
 |---|---|
 | **Live app** | https://fip-project-six.vercel.app |
 | **Live API** | https://fip-project.onrender.com · [interactive docs](https://fip-project.onrender.com/docs) · [health](https://fip-project.onrender.com/api/health) |
-| **Presentation** | [FlashGen-presentation.pdf](docs/FlashGen-presentation.pdf) |
+| **Presentation (PDF)** | https://github.com/Mukhtar-Umar-FIP/FIP-PROJECT/blob/main/docs/FlashGen-presentation.pdf |
 | **Evaluation** | [docs/evaluation.md](docs/evaluation.md) |
 | **Workflow and data** | [docs/workflow.md](docs/workflow.md) |
 | **Screenshots** | [Screenshots/](Screenshots/README.md) |
@@ -237,4 +237,4 @@ The app's only setting is `VITE_API_URL`; it holds no Supabase or OpenRouter key
 | Documented workflow | [docs/workflow.md](docs/workflow.md) |
 | Data source, cleaning and assumptions | [docs/workflow.md § 2](docs/workflow.md#2-data-source-cleaning-and-assumptions) |
 | Evaluation: sample prompts, expected vs actual, limitations, safeguards | [docs/evaluation.md](docs/evaluation.md) |
-| Presentation PDF | [docs/FlashGen-presentation.pdf](docs/FlashGen-presentation.pdf) |
+| Presentation PDF | https://github.com/Mukhtar-Umar-FIP/FIP-PROJECT/blob/main/docs/FlashGen-presentation.pdf |
