@@ -18,6 +18,7 @@ import { SegmentedControl } from "@/components/shared/segmented-control"
 import { useAuth, useUser } from "@/hooks/use-auth"
 import { useDecks } from "@/hooks/use-decks"
 import { useSettings } from "@/hooks/use-settings"
+import { decksToSpreadsheet, downloadFile } from "@/lib/export"
 import { initials } from "@/lib/format"
 import type { CardCount, CardType, Settings, ThemePreference } from "@/types"
 
@@ -152,14 +153,10 @@ export function SettingsPage() {
   }
 
   const exportDecks = () => {
-    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), decks }, null, 2)], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `flashgen-decks-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-    toast.success(`Exported ${decks.length} ${decks.length === 1 ? "deck" : "decks"}`)
+    downloadFile(decksToSpreadsheet(decks), `flashgen-flashcards-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8")
+    toast.success(`Downloaded ${decks.length} ${decks.length === 1 ? "deck" : "decks"}`, {
+      description: "Open the file in Excel, Google Sheets or Numbers.",
+    })
   }
 
   return (
@@ -266,9 +263,9 @@ export function SettingsPage() {
 
         <SettingsSection id="data" title="Your data" description="Your decks and progress are saved to your account.">
           <div className="divide-y">
-            <Row label="Export decks" hint="Download all decks and progress as a JSON file.">
+            <Row label="Download your flashcards" hint="Save every card and your progress as a spreadsheet you can open in Excel or Google Sheets.">
               <Button variant="outline" onClick={exportDecks} disabled={!decks.length}>
-                <Download data-icon="inline-start" /> Export
+                <Download data-icon="inline-start" /> Download
               </Button>
             </Row>
             <Row label="Reset preferences" hint="Restore appearance, defaults and AI options in this browser. Decks aren't affected.">
