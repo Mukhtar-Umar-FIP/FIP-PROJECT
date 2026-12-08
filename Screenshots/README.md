@@ -4,7 +4,7 @@ Real output from FlashGen, captured on 8 December 2026.
 
 - **01–14:** the React app running locally against the real FastAPI backend. The flashcards shown are the **real model output** from the evaluation run (cases E1 and E2 in [docs/evaluation.md](../docs/evaluation.md)), replayed so no extra AI credit was spent. Accounts and decks were kept in memory instead of the live Supabase project, so no test data was added to production. The demo account is fictional.
 - **15–16:** the backend test suite and the evaluation script.
-- **17–18:** the live API on Render.
+- **17–19:** the live API on Render and the live app on Vercel.
 
 ## App
 
@@ -38,3 +38,4 @@ Real output from FlashGen, captured on 8 December 2026.
 |---|---|
 | [17](17-live-api-docs.png) | Interactive API docs at https://fip-project.onrender.com/docs |
 | [18](18-live-api-health.png) | Health check: database connected, AI configured |
+| [19](19-live-app-vercel.png) | Live app at https://fip-project-six.vercel.app |
